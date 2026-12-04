@@ -1,17 +1,42 @@
 import JSZip from 'jszip'
 
+const MAX_ZIP_SIZE_BYTES = 300 * 1024 * 1024
 const FOLLOWER_FILE_RE = /^(followers_.*|followers)\.json$/i
 const FOLLOWING_FILE_RE = /^following\.json$/i
 
+function normalizeZipPath(filePath) {
+  return filePath.replace(/\\/g, '/')
+}
+
 function getBaseName(filePath) {
-  const normalized = filePath.replace(/\\/g, '/')
+  const normalized = normalizeZipPath(filePath)
   const parts = normalized.split('/')
   return parts[parts.length - 1] || ''
 }
 
 function isMacOsArtifact(filePath) {
-  const normalized = filePath.replace(/\\/g, '/')
+  const normalized = normalizeZipPath(filePath)
   return normalized.startsWith('__MACOSX/') || normalized.includes('/__MACOSX/')
+}
+
+function isThreadsPath(filePath) {
+  const normalized = normalizeZipPath(filePath).toLowerCase()
+  return normalized.startsWith('threads/') || normalized.includes('/threads/')
+}
+
+function isPreferredFollowersFolder(filePath) {
+  const normalized = normalizeZipPath(filePath).toLowerCase()
+  return (
+    normalized.startsWith('followers_and_following/') ||
+    normalized.includes('/followers_and_following/')
+  )
+}
+
+function selectPreferredZipEntries(entries) {
+  const preferred = entries.filter((entry) =>
+    isPreferredFollowersFolder(entry.name)
+  )
+  return preferred.length > 0 ? preferred : entries
 }
 
 function extractHandleFromHref(href) {
@@ -132,6 +157,12 @@ export async function parseInstagramFiles(files) {
     const lowerName = file.name.toLowerCase()
 
     if (lowerName.endsWith('.zip')) {
+      if (file.size > MAX_ZIP_SIZE_BYTES) {
+        throw new Error(
+          `"${file.name}" exceeds 300 MB and looks like a full media export. Please export only "Followers and following" (JSON), or unzip it locally and drop just followers_1.json and following.json directly into this page.`
+        )
+      }
+
       let zip
       try {
         zip = await JSZip.loadAsync(file)
@@ -141,9 +172,17 @@ export async function parseInstagramFiles(files) {
         )
       }
 
-      const entries = Object.values(zip.files)
-      for (const zipEntry of entries) {
-        if (zipEntry.dir || isMacOsArtifact(zipEntry.name)) continue
+      const followerZipEntries = []
+      const followingZipEntries = []
+
+      for (const zipEntry of Object.values(zip.files)) {
+        if (
+          zipEntry.dir ||
+          isMacOsArtifact(zipEntry.name) ||
+          isThreadsPath(zipEntry.name)
+        ) {
+          continue
+        }
 
         const baseName = getBaseName(zipEntry.name)
         if (baseName.startsWith('._')) continue
@@ -155,14 +194,24 @@ export async function parseInstagramFiles(files) {
         }
 
         if (FOLLOWER_FILE_RE.test(baseName)) {
-          foundFollowersFile = true
-          const content = await zipEntry.async('string')
-          followerEntries.push(...parseJsonEntries(content, baseName))
+          followerZipEntries.push(zipEntry)
         } else if (FOLLOWING_FILE_RE.test(baseName)) {
-          foundFollowingFile = true
-          const content = await zipEntry.async('string')
-          followingEntries.push(...parseJsonEntries(content, baseName))
+          followingZipEntries.push(zipEntry)
         }
+      }
+
+      for (const zipEntry of selectPreferredZipEntries(followerZipEntries)) {
+        foundFollowersFile = true
+        const baseName = getBaseName(zipEntry.name)
+        const content = await zipEntry.async('string')
+        followerEntries.push(...parseJsonEntries(content, baseName))
+      }
+
+      for (const zipEntry of selectPreferredZipEntries(followingZipEntries)) {
+        foundFollowingFile = true
+        const baseName = getBaseName(zipEntry.name)
+        const content = await zipEntry.async('string')
+        followingEntries.push(...parseJsonEntries(content, baseName))
       }
     } else if (lowerName.endsWith('.json')) {
       const baseName = getBaseName(file.name)
