@@ -3,10 +3,12 @@ import {
   AlertCircle,
   FileArchive,
   FileJson,
+  HelpCircle,
   Loader2,
   RotateCcw,
   UserMinus,
 } from 'lucide-react'
+import ExportGuideModal from './components/ExportGuideModal'
 import ResultsView from './components/ResultsView'
 import UploadZone from './components/UploadZone'
 import { compareInstagramLists } from './utils/compareLists'
@@ -25,6 +27,7 @@ function App() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
   const [results, setResults] = useState(null)
+  const [isGuideOpen, setIsGuideOpen] = useState(false)
   const parseRequestIdRef = useRef(0)
 
   async function handleFilesSelected(files) {
@@ -82,7 +85,19 @@ function App() {
         </header>
 
         {selectedFiles.length === 0 ? (
-          <UploadZone onFilesSelected={handleFilesSelected} />
+          <div className="space-y-3">
+            <UploadZone onFilesSelected={handleFilesSelected} />
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => setIsGuideOpen(true)}
+                className="glass-card-subtle inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium text-indigo-300 transition hover:border-white/20 hover:bg-white/10 hover:text-indigo-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              >
+                <HelpCircle className="h-3.5 w-3.5" />
+                <span>How do I get my Instagram ZIP?</span>
+              </button>
+            </div>
+          </div>
         ) : (
           <div className="space-y-4">
             <section className="glass-card rounded-2xl p-6 space-y-4">
@@ -164,6 +179,11 @@ function App() {
           </div>
         )}
       </main>
+
+      <ExportGuideModal
+        isOpen={isGuideOpen}
+        onClose={() => setIsGuideOpen(false)}
+      />
     </div>
   )
 }
