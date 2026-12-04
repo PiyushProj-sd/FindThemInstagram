@@ -30,6 +30,24 @@
         </div>
       </header>
 
+      <div id="error-banner" class="alert-banner hidden" role="alert">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="icon-sm alert-icon"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <p id="error-message" class="alert-text"></p>
+      </div>
+
       <section id="loading-view" class="glass-card state-card" aria-live="polite">
         <p class="muted-text">Checking active tab&hellip;</p>
       </section>
@@ -90,6 +108,62 @@
           </svg>
           <span>Scan My Account</span>
         </button>
+      </section>
+
+      <section
+        id="scanning-view"
+        class="glass-card state-card hidden"
+        aria-live="polite"
+      >
+        <div class="progress-row">
+          <span class="spinner" aria-hidden="true"></span>
+          <div class="progress-text">
+            <p id="scan-phase" class="progress-title">Scanning followers...</p>
+            <p id="scan-count" class="progress-subtitle">0 accounts fetched</p>
+          </div>
+        </div>
+        <button id="stop-btn" type="button" class="btn btn-secondary">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="icon-xs"
+            aria-hidden="true"
+          >
+            <rect x="6" y="6" width="12" height="12" rx="2" />
+          </svg>
+          <span>Stop</span>
+        </button>
+      </section>
+
+      <section id="summary-view" class="glass-card state-card hidden">
+        <div class="summary-header">
+          <div class="status-pill glass-card-subtle">
+            <span class="dot dot-emerald" aria-hidden="true"></span>
+            <span>Scan complete</span>
+          </div>
+          <button id="rescan-btn" type="button" class="btn-pill-ghost">
+            Scan Again
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile glass-card-subtle">
+            <span class="stat-label">Followers</span>
+            <span id="stat-followers" class="stat-value">0</span>
+          </div>
+          <div class="stat-tile glass-card-subtle">
+            <span class="stat-label">Following</span>
+            <span id="stat-following" class="stat-value">0</span>
+          </div>
+          <div class="stat-tile glass-card-subtle stat-tile-accent">
+            <span class="stat-label">Not Following Back</span>
+            <span id="stat-not-back" class="stat-value">0</span>
+          </div>
+        </div>
       </section>
 
       <footer class="footer">
