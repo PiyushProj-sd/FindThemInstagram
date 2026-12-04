@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Insta Unfollow Check",
+  "version": "1.0.0",
+  "description": "Check which Instagram accounts don't follow you back directly in your browser.",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": ["https://www.instagram.com/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Insta Unfollow Check"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["content.js"]
+    }
+  ]
+}
