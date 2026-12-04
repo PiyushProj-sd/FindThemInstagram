@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
 import {
   AlertCircle,
+  ExternalLink,
   FileArchive,
   FileJson,
   HelpCircle,
   Loader2,
+  Puzzle,
   RotateCcw,
   UserMinus,
 } from 'lucide-react'
@@ -85,18 +87,47 @@ function App() {
         </header>
 
         {selectedFiles.length === 0 ? (
-          <div className="space-y-3">
-            <UploadZone onFilesSelected={handleFilesSelected} />
-            <div className="flex justify-center">
-              <button
-                type="button"
-                onClick={() => setIsGuideOpen(true)}
-                className="glass-card-subtle inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium text-indigo-300 transition hover:border-white/20 hover:bg-white/10 hover:text-indigo-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
-              >
-                <HelpCircle className="h-3.5 w-3.5" />
-                <span>How do I get my Instagram ZIP?</span>
-              </button>
+          <div className="space-y-4">
+            <div className="space-y-3">
+              <UploadZone onFilesSelected={handleFilesSelected} />
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setIsGuideOpen(true)}
+                  className="glass-card-subtle inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium text-indigo-300 transition hover:border-white/20 hover:bg-white/10 hover:text-indigo-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                >
+                  <HelpCircle className="h-3.5 w-3.5" />
+                  <span>How do I get my Instagram ZIP?</span>
+                </button>
+              </div>
             </div>
+
+            <aside className="glass-card-subtle rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-300 border border-indigo-400/20">
+                  <Puzzle className="h-4 w-4" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs sm:text-sm leading-relaxed text-zinc-200">
+                    Don&apos;t want to wait for Meta&apos;s email? Get our Chrome
+                    Extension for instant 10-second scans on desktop.
+                  </p>
+                  <p className="text-[11px] text-zinc-400">
+                    100% read-only · runs locally in your browser.
+                  </p>
+                </div>
+              </div>
+
+              <a
+                href="https://github.com/PiyushProj-sd/FindThemInstagram/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/20 px-4 py-2 text-xs font-medium text-indigo-200 transition hover:bg-indigo-500/30 hover:border-indigo-400/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              >
+                <span>Get Chrome Extension</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </aside>
           </div>
         ) : (
           <div className="space-y-4">
