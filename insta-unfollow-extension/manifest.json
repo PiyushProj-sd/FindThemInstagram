@@ -5,9 +5,19 @@
   "description": "Check which Instagram accounts don't follow you back directly in your browser.",
   "permissions": ["activeTab", "storage"],
   "host_permissions": ["https://www.instagram.com/*"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Insta Unfollow Check"
+    "default_title": "Insta Unfollow Check",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "content_scripts": [
     {
